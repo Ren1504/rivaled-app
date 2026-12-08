@@ -4,13 +4,23 @@ import { audioSynth } from "./lib/audio"
 import { Tabs } from "./components/shared/tabs"
 import { Modal } from "./components/shared/modal"
 import { Button } from "./components/ui/button"
+import { GAME_STATE_KEYS, initialStats, recordGame } from "./lib/stats"
+import type { GameMode, GameStats } from "./lib/stats"
 
 // Game modes
 import { ClassicGame } from "./features/classic/classic"
-import { SplashGame } from "./features/splash/splash"
-import { AbilityGame } from "./features/ability/ability"
-import { QuoteGame } from "./features/quote/quote"
 import { StatsTracker } from "./features/stats/stats"
+
+// Other modes are split into their own chunks (Quote/Ability carry large data files)
+const SplashGame = React.lazy(() => import("./features/splash/splash").then(m => ({ default: m.SplashGame })))
+const AbilityGame = React.lazy(() => import("./features/ability/ability").then(m => ({ default: m.AbilityGame })))
+const QuoteGame = React.lazy(() => import("./features/quote/quote").then(m => ({ default: m.QuoteGame })))
+
+const ModeLoading = () => (
+  <div className="w-full py-24 text-center text-xs font-bold uppercase tracking-widest text-muted-foreground animate-pulse">
+    Loading…
+  </div>
+)
 
 // Inline custom icons
 import {
@@ -26,15 +36,14 @@ import {
   QuoteIcon
 } from "./components/shared/icons"
 
-const INITIAL_STATS = {
-  classic: { gamesPlayed: 0, gamesWon: 0, currentStreak: 0, maxStreak: 0, guessDistribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 } },
-  splash: { gamesPlayed: 0, gamesWon: 0, currentStreak: 0, maxStreak: 0, guessDistribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0 } },
-  ability: { gamesPlayed: 0, gamesWon: 0, currentStreak: 0, maxStreak: 0, guessDistribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0 } },
-  quote: { gamesPlayed: 0, gamesWon: 0, currentStreak: 0, maxStreak: 0, guessDistribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 } }
-};
-
 function App() {
   const [activeTab, setActiveTab] = React.useState<string>("classic");
+  // Modes are mounted on first visit and then kept mounted so in-progress games survive tab switches
+  const [visitedTabs, setVisitedTabs] = React.useState<Set<string>>(() => new Set(["classic"]));
+  const changeTab = (tab: string) => {
+    setActiveTab(tab);
+    setVisitedTabs(prev => (prev.has(tab) ? prev : new Set(prev).add(tab)));
+  };
   const [isMuted, setIsMuted] = React.useState<boolean>(audioSynth.getMute());
   const [theme, setTheme] = useLocalStorage<"light" | "dark">("rivaled_theme", "dark");
 
@@ -43,8 +52,14 @@ function App() {
   const [isSettingsOpen, setIsSettingsOpen] = React.useState<boolean>(false);
   const [isInstructionsOpen, setIsInstructionsOpen] = React.useState<boolean>(false);
 
-  // Global Statistics state
-  const [stats, setStats] = useLocalStorage<any>("rivaled_game_stats_v3", INITIAL_STATS);
+  // Global Statistics state (modes missing from older saves start empty)
+  const [stats, setStats] = useLocalStorage<GameStats>(
+    "rivaled_game_stats_v3",
+    initialStats,
+    stored => ({ ...initialStats(), ...(stored && typeof stored === "object" ? stored : {}) }),
+  );
+  // Bumped by "Reset All" to remount the game modes so they reload from the cleared storage
+  const [resetCount, setResetCount] = React.useState(0);
 
   // Sync theme to DOM element
   React.useEffect(() => {
@@ -69,53 +84,16 @@ function App() {
   };
 
   const handleResetStats = () => {
-    setStats(INITIAL_STATS);
-    // Also reset daily status value in localStorage
-    localStorage.removeItem("rivaled_daily_state");
+    setStats(initialStats());
+    // Clear every mode's saved daily and practice games, then remount the modes
+    for (const key of GAME_STATE_KEYS) localStorage.removeItem(key);
+    setResetCount(c => c + 1);
     setIsSettingsOpen(false);
+    setIsStatsOpen(false);
   };
 
-  const updateStats = (mode: string, won: boolean, guesses: number) => {
-    setStats((prevStats: any) => {
-      const copy = { ...prevStats };
-      if (!copy[mode]) {
-        const dist = mode === "splash"
-          ? { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0 }
-          : mode === "ability"
-            ? { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0 }
-            : mode === "quote"
-              ? { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }
-              : { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 };
-        copy[mode] = { gamesPlayed: 0, gamesWon: 0, currentStreak: 0, maxStreak: 0, guessDistribution: dist };
-      }
-
-      const mStats = copy[mode];
-      mStats.gamesPlayed += 1;
-
-      if (won) {
-        mStats.gamesWon += 1;
-        mStats.currentStreak += 1;
-        mStats.maxStreak = Math.max(mStats.maxStreak, mStats.currentStreak);
-
-        // Add guess bucket
-        if (!mStats.guessDistribution[guesses]) {
-          mStats.guessDistribution[guesses] = 0;
-        }
-        mStats.guessDistribution[guesses] += 1;
-      } else {
-        mStats.currentStreak = 0;
-      }
-
-      return copy;
-    });
-  };
-
-  const handleWin = () => {
-    // Left empty for compile hook
-  };
-
-  const handleLose = () => {
-    // Left empty for compile hook
+  const updateStats = (mode: GameMode, won: boolean, guesses: number) => {
+    setStats(prev => recordGame(prev, mode, won, guesses));
   };
 
   const tabOptions = [
@@ -180,7 +158,10 @@ function App() {
           {/* Centered Brand Identity (RIVALED Logo + Tagline) */}
           <div className="flex flex-col items-center justify-center text-center">
             <img
-              src="/rivaled_logo.png"
+              src="/rivaled_logo.webp"
+              width={1006}
+              height={289}
+              fetchPriority="high"
               alt="RIVALED"
               className="h-20 sm:h-26 md:h-32 lg:h-40 max-w-full w-auto object-contain drop-shadow-[0_0_30px_rgba(234,179,8,0.5)] transition-all duration-300 transform hover:scale-105"
               draggable={false}
@@ -199,7 +180,7 @@ function App() {
           <Tabs
             options={tabOptions}
             activeTab={activeTab}
-            onChange={setActiveTab}
+            onChange={changeTab}
             className="w-full"
           />
         </nav>
@@ -208,30 +189,29 @@ function App() {
       {/* Primary Content Container */}
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 py-8 flex flex-col items-center">
         <div className={activeTab === "classic" ? "w-full" : "hidden"}>
-          <ClassicGame
-            onWin={handleWin}
-            onLose={handleLose}
-            updateStats={updateStats}
-          />
+          <ClassicGame key={resetCount} updateStats={updateStats} />
         </div>
-        <div className={activeTab === "splash" ? "w-full" : "hidden"}>
-          <SplashGame
-            updateStats={updateStats}
-            isActive={activeTab === "splash"}
-          />
-        </div>
-        <div className={activeTab === "ability" ? "w-full" : "hidden"}>
-          <AbilityGame
-            updateStats={updateStats}
-            isActive={activeTab === "ability"}
-          />
-        </div>
-        <div className={activeTab === "quote" ? "w-full" : "hidden"}>
-          <QuoteGame
-            updateStats={updateStats}
-            isActive={activeTab === "quote"}
-          />
-        </div>
+        {visitedTabs.has("splash") && (
+          <div className={activeTab === "splash" ? "w-full" : "hidden"}>
+            <React.Suspense fallback={<ModeLoading />}>
+              <SplashGame key={resetCount} updateStats={updateStats} />
+            </React.Suspense>
+          </div>
+        )}
+        {visitedTabs.has("ability") && (
+          <div className={activeTab === "ability" ? "w-full" : "hidden"}>
+            <React.Suspense fallback={<ModeLoading />}>
+              <AbilityGame key={resetCount} updateStats={updateStats} />
+            </React.Suspense>
+          </div>
+        )}
+        {visitedTabs.has("quote") && (
+          <div className={activeTab === "quote" ? "w-full" : "hidden"}>
+            <React.Suspense fallback={<ModeLoading />}>
+              <QuoteGame key={resetCount} updateStats={updateStats} />
+            </React.Suspense>
+          </div>
+        )}
       </main>
 
       {/* Global Footer */}
@@ -370,7 +350,9 @@ function App() {
               <span className="text-xs text-muted-foreground">Clear game histories & statistics</span>
             </div>
             <Button
-              onClick={handleResetStats}
+              onClick={() => {
+                if (confirm("Reset all statistics and in-progress games? This cannot be undone.")) handleResetStats();
+              }}
               variant="destructive"
               size="lg"
               className="rounded-xs cursor-pointer"

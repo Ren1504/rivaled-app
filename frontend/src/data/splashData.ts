@@ -25,7 +25,9 @@ export const heroSplashData: HeroSplashData = {
     "Coastal Cat.png",
     "Default.webp",
     "Urban Predator.png",
-    "Wild Card.png"
+    "Wild Card.png",
+    "Black_Cat/Fatal_Weaver.png",
+    "Black_Cat/Purple_Prowl.png"
   ],
   "Black Panther": [
     "Bast's Chosen.png",
@@ -33,7 +35,8 @@ export const heroSplashData: HeroSplashData = {
     "Default.png",
     "Galactic Claw.png",
     "King Of Wakanda.png",
-    "Thrice-cursed King.png"
+    "Thrice-cursed King.png",
+    "Black_Panther/Avengers-_Infinity_War.png"
   ],
   "Black Widow": [
     "Aquatic Assassin.png",
@@ -42,14 +45,16 @@ export const heroSplashData: HeroSplashData = {
     "Midnight Suspense.png",
     "Mrs. Barnes.png",
     "Red Runway Veil.png",
-    "White Suit.png"
+    "White Suit.png",
+    "Black_Widow/Toxic_Trace.png"
   ],
   "Blade": [
     "Default.png",
     "Knight.png",
     "Polarity Edge.png",
     "Restful Recovery.png",
-    "Starlit Shadow.png"
+    "Starlit Shadow.png",
+    "Blade/Vampire_King.png"
   ],
   "Captain America": [
     "Astral Aegis.png",
@@ -63,7 +68,8 @@ export const heroSplashData: HeroSplashData = {
     "Galactic Talon.png",
     "Primal Patriot.png",
     "Seaside Sentinel.png",
-    "Star Spangled Style.png"
+    "Star Spangled Style.png",
+    "Captain_America/Captain_America-_The_Winter_Soldier.png"
   ],
   "Cloak & Dagger": [
     "Balance of Nature.png",
@@ -71,13 +77,15 @@ export const heroSplashData: HeroSplashData = {
     "Duality Duet.png",
     "Mafia Attack.png",
     "NO REGRETS.png",
-    "Pastel Peace.png",
+    "Cloak_and_Dagger/Pastel_Peace.png",
     "SHADOWFLAME DUET.png",
-    "WINTER REALM WALTZ.png"
+    "WINTER REALM WALTZ.png",
+    "Cloak_and_Dagger/Gilded_Agate.png"
   ],
   "Cyclops": [
     "Weapon M.png",
-    "Elegant Eye.png"
+    "Elegant Eye.png",
+    "Cyclops/Phoenix_Cyclops.png"
   ],
   "Daredevil": [
     "Attorney at Law.png",
@@ -86,17 +94,23 @@ export const heroSplashData: HeroSplashData = {
     "Devil 2099.png",
     "Not Daredevil.png",
     "Shadowed Start.png",
-    "Sonar Saviour.png"
+    "Sonar Saviour.png",
+    "Dare-Dragon.png",
+    "Daredevil/The_Man_Without_Fear.png",
+    "Daredevil/Sonar_Savior.png"
   ],
   "Deadpool": [
     "Captain Pool.png",
     "Dead Mummy.png",
     "Maid-pool.png",
-    "Monster King.png"
+    "Monster King.png",
+    "Nurse-Pool.png",
+    "Deadpool/Moment_Stealer.png"
   ],
   "Devil Dinosaur": [
     "Chrono-armor.png",
-    "Jeff the Dinosaur.png"
+    "Jeff the Dinosaur.png",
+    "Devil_Dinosaur/Skele-Saurus.png"
   ],
   "Doctor Strange": [
     "Astral Arcana.png",
@@ -108,12 +122,16 @@ export const heroSplashData: HeroSplashData = {
     "Phantom Sorcerer.png",
     "Sorcerer Immortal.png",
     "Sorcerer Supreme Of The Galaxy.png",
-    "Stephen Sanders- The Doctor.png"
+    "Stephen Sanders- The Doctor.png",
+    "Doctor_Strange/Avengers-_Infinity_War.png"
   ],
   "Elsa Bloodstone": [
     "Bloody Bloodstone.png",
     "Primal Predator.png",
-    "Young Blood.png"
+    "Young Blood.png",
+    "Elsa_Bloodstone/Gothic_Huntress.png",
+    "Elsa_Bloodstone/Ruby_Radiance.png",
+    "Elsa_Bloodstone/Bloody_Butler.png"
   ],
   "Emma Frost": [
     "Black Queen Of The Marauders.png",
@@ -124,7 +142,8 @@ export const heroSplashData: HeroSplashData = {
     "Phoenix Diamond.png",
     "Queen Of Diamonds.png",
     "White Wave Queen.png",
-    "X-revolution.png"
+    "X-revolution.png",
+    "Emma_Frost/Seat_of_Winter.png"
   ],
   "Gambit": [
     "Alluring Ace.png",
@@ -133,11 +152,11 @@ export const heroSplashData: HeroSplashData = {
     "Default.png",
     "Mr. X.png",
     "Thieves Guildmaster.png",
-    "X-Men '97 Season 2.png"
+    "X-Men '97 Season 2.png",
+    "Gambit/Versatile_Valet.png"
   ],
-  "Gorr The God Butcher": [
-    "Default.png",
-    "Divine Destroyer.png"
+  "Gorr the God Butcher": [
+    "Gorr The God Butcher/Divine Destroyer.png"
   ],
   "Groot": [
     "Default.png",
@@ -154,7 +173,8 @@ export const heroSplashData: HeroSplashData = {
     "Freefall.png",
     "Galactic Fangs.png",
     "Old Man Hawkeye.png",
-    "Ronin.png"
+    "Ronin.png",
+    "Hawkeye/Teal_Trend.png"
   ],
   "Hela": [
     "Consort of Khonsu.png",
@@ -166,7 +186,9 @@ export const heroSplashData: HeroSplashData = {
     "Queen In Black.png",
     "Savage Monarch.png",
     "The Grim Lady.png",
-    "Yami No Karasu.png"
+    "Yami No Karasu.png",
+    "Hela/The_Redeemed.png",
+    "Hela/Consort_of_Khonshu.png"
   ],
   "Hulk": [
     "Default.png",
@@ -181,7 +203,8 @@ export const heroSplashData: HeroSplashData = {
     "Default.png",
     "Jack Of Hearts.png",
     "Negative Zone Gladiator.png",
-    "Sunny Sizzler.png"
+    "Sunny Sizzler.png",
+    "Human_Torch/Chronal_Flare.png"
   ],
   "Invisible Woman": [
     "Azure Shade.png",
@@ -192,7 +215,9 @@ export const heroSplashData: HeroSplashData = {
     "Malice.png",
     "Prism Parade.png",
     "Riann Landau- The Debater.png",
-    "The Life Fantastic.png"
+    "The Life Fantastic.png",
+    "Invisible_Woman/Unseen_Weaver.png",
+    "Invisible_Woman/Pine_Opposition.png"
   ],
   "Iron Fist": [
     "Binary Fist.png",
@@ -216,7 +241,9 @@ export const heroSplashData: HeroSplashData = {
     "Mark I.png",
     "Steam Power.png",
     "Superior Iron Man.png",
-    "The Avengers.png"
+    "The Avengers.png",
+    "Iron_Man/Marvel_Tokon-_Fighting_Souls.png",
+    "Iron_Man/Silver_Centurion.png"
   ],
   "Jeff the Land Shark": [
     "Business Shark.png",
@@ -230,7 +257,9 @@ export const heroSplashData: HeroSplashData = {
     "Jeff Pool.png",
     "Maid To Chomp.png",
     "Shark in Sheep's Clothing.png",
-    "Sunshine Land Shark.png"
+    "Sunshine Land Shark.png",
+    "Jeff_the_Land_Shark/Noob_Nibbler.png",
+    "Jeff_the_Land_Shark/Sharknos.png"
   ],
   "Jubilee": [
     "Midnight Mutant.png",
@@ -248,7 +277,8 @@ export const heroSplashData: HeroSplashData = {
     "Season 2.png",
     "Shin Sagi-shi.png",
     "The Avengers.png",
-    "The Chronicler.png"
+    "The Chronicler.png",
+    "Loki/Envious_Emerald.png"
   ],
   "Luna Snow": [
     "Abyssal Glow.png",
@@ -260,7 +290,9 @@ export const heroSplashData: HeroSplashData = {
     "Mirae 2099.png",
     "Park Sun-young- The Dancer.png",
     "Shining Star.png",
-    "Sonic Trailblazer.png"
+    "Sonic Trailblazer.png",
+    "Luna_Snow/Lunar_Luna.png",
+    "Luna_Snow/Jade_Jewel.png"
   ],
   "Magik": [
     "Default.png",
@@ -272,7 +304,10 @@ export const heroSplashData: HeroSplashData = {
     "Phoenix Demon.png",
     "Punkchild.png",
     "Soul Surfer.png",
-    "Soulless Sword.png"
+    "Soulless Sword.png",
+    "Magik/Amethyst_Abyss.png",
+    "Magik/Green_Glow.png",
+    "Magik/New_Millenia_Might.png"
   ],
   "Magneto": [
     "Binary Sword.png",
@@ -294,7 +329,9 @@ export const heroSplashData: HeroSplashData = {
     "Guardians Of The Galaxy Vol. 3.png",
     "Jade Maiden.png",
     "Mandy Celestine- The Greeter.png",
-    "Oceanic Harmony.png"
+    "Oceanic Harmony.png",
+    "Mantis/Chronal_Harmony.png",
+    "Mantis/Morning_Dew.png"
   ],
   "Mister Fantastic": [
     "Dad-tastic Reed.png",
@@ -303,7 +340,8 @@ export const heroSplashData: HeroSplashData = {
     "Fantastic Beach Dad.png",
     "Future Foundation.png",
     "The Life Fantastic.png",
-    "The Maker.png"
+    "The Maker.png",
+    "Mister_Fantastic/Mr._Malignance.png"
   ],
   "Moon Knight": [
     "Default.png",
@@ -316,7 +354,8 @@ export const heroSplashData: HeroSplashData = {
     "Mech.png",
     "Mister Knight.png",
     "Phoenix Knight.png",
-    "Suave Spector.png"
+    "Suave Spector.png",
+    "Moon_Knight/Moonjack_Hacker.png"
   ],
   "Namor": [
     "Black Panther- Wakanda Forever.png",
@@ -325,7 +364,8 @@ export const heroSplashData: HeroSplashData = {
     "Phantom Tide.png",
     "Phoenix King.png",
     "Retro X-uniform.png",
-    "Sea Samba.png"
+    "Sea Samba.png",
+    "Namor/Chronal_Monarch.png"
   ],
   "Peni Parker": [
     "Liquid Shell.png",
@@ -336,7 +376,8 @@ export const heroSplashData: HeroSplashData = {
     "Snow-sp--dr.png",
     "Venom.png",
     "Wasteland Mech.png",
-    "Yatsukahagi.png"
+    "Yatsukahagi.png",
+    "Peni_Parker/Frosty_Fall.png"
   ],
   "Phoenix": [
     "Chaos Phoenix.png",
@@ -346,7 +387,8 @@ export const heroSplashData: HeroSplashData = {
     "Seat Of Spring.png",
     "Verdant Vogue.png",
     "Viridian Vogue.png",
-    "White Crown Phoenix.png"
+    "White Crown Phoenix.png",
+    "Phoenix/Cosmic_Spark.png"
   ],
   "Psylocke": [
     "Blood Kariudo.png",
@@ -370,7 +412,9 @@ export const heroSplashData: HeroSplashData = {
     "Rocket Of The Rafters.png",
     "Sunshine Raccoon.png",
     "Symbiote Raccoon.png",
-    "Wild Winter.png"
+    "Wild Winter.png",
+    "Rocket_Raccoon/Retro_Rocketeer.png",
+    "Rocket_Raccoon/Trash_King.png"
   ],
   "Rogue": [
     "Default.png",
@@ -379,7 +423,8 @@ export const heroSplashData: HeroSplashData = {
     "Redux.png",
     "Slumber Sugah.png",
     "Starlit Rebel.png",
-    "X-Men '97 Season 2.png"
+    "X-Men '97 Season 2.png",
+    "Rogue/Savage_South.png"
   ],
   "Scarlet Witch": [
     "Avengers Age of Ultron.png",
@@ -391,7 +436,10 @@ export const heroSplashData: HeroSplashData = {
     "Seasider Sorceress.png",
     "The Queen Of The Dead.png",
     "Twisted Conjurer.png",
-    "Witch Of The Evil Eye.png"
+    "Witch Of The Evil Eye.png",
+    "Scarlet_Witch/Chaos_Weaver.png",
+    "Scarlet_Witch/Virtual_Insanity.png",
+    "Scarlet_Witch/Seaside_Sorceress.png"
   ],
   "Spider-Man": [
     "Bag-man Beyond.png",
@@ -406,7 +454,8 @@ export const heroSplashData: HeroSplashData = {
     "Spider-man- No Way Home.png",
     "Spider-oni.png",
     "Spider-punk 2099.png",
-    "Spiderman Brand new Day.png"
+    "Spiderman Brand new Day.png",
+    "Spider-Man/Worthy_Spider-Man.png"
   ],
   "Squirrel Girl": [
     "Acorn Divinity.png",
@@ -420,7 +469,8 @@ export const heroSplashData: HeroSplashData = {
     "Symbiote Squirrel.png",
     "Tinsel Tail.png",
     "Turbo Tailwind.png",
-    "Urban Hunter.png"
+    "Urban Hunter.png",
+    "Squirrel_Girl/Chronal_Squirrel.png"
   ],
   "Star-Lord": [
     "Default.png",
@@ -432,7 +482,8 @@ export const heroSplashData: HeroSplashData = {
     "Master Of The Sun.png",
     "Star Swimmer.png",
     "Starcracker.png",
-    "Starlit Outlaw.png"
+    "Starlit Outlaw.png",
+    "Game-Lord.png"
   ],
   "Storm": [
     "Default.png",
@@ -441,10 +492,13 @@ export const heroSplashData: HeroSplashData = {
     "Mohawk Rock.png",
     "Sacred Skies.png",
     "Symbiote Storm.png",
-    "Ultimate Wind-rider.png"
+    "Ultimate Wind-rider.png",
+    "Storm/Marvel_Tokon-_Fighting_Souls.png",
+    "Storm/Sapphire_Storm.png"
   ],
   "The Hood": [
-    "Sinful Blackout.png"
+    "Sinful Blackout.png",
+    "The_Hood/Astral_Oblivion.png"
   ],
   "The Punisher": [
     "Aqua Arsenal.png",
@@ -475,7 +529,10 @@ export const heroSplashData: HeroSplashData = {
     "Majestic Raiment.png",
     "Thor- Love And Thunder.png",
     "Unworthy Thor.png",
-    "Worthy Waves.png"
+    "Worthy Waves.png",
+    "Thor/King_Thor.png",
+    "Thor/The_Avengers.png",
+    "Thor/Shadow_Shock.png"
   ],
   "Ultron": [
     "Avengers Age of Ultron.png",
@@ -498,13 +555,15 @@ export const heroSplashData: HeroSplashData = {
     "Space Corsair.png",
     "Space Knight.png",
     "Venom Bloom.png",
-    "War Of The Realms.png"
+    "War Of The Realms.png",
+    "Venom/Phage_Palette.png"
   ],
   "White Fox": [
     "Coastal Kumiho.png",
     "Cosmic Kumiho.png",
     "Default.png",
-    "Yoon Ji-woo- The Leader.png"
+    "Yoon Ji-woo- The Leader.png",
+    "White_Fox/Jade_Majesty.png"
   ],
   "Winter Soldier": [
     "Blood Soldier.png",
@@ -515,17 +574,23 @@ export const heroSplashData: HeroSplashData = {
     "Starlit Gunslinger.png",
     "Summer Soldier.png",
     "Thunderbolts-.png",
-    "Winter Buckaroo.png"
+    "Winter Buckaroo.png",
+    "Winter_Soldier/Celestial_Soldier.png",
+    "Winter_Soldier/Tawny_Tracker.png"
   ],
   "Wolverine": [
     "Blood Berserker.png",
     "Bloodless Berserker.png",
-    "Deadpool & Wolverine.png",
+    "Wolverine/Deadpool_and_Wolverine.png",
     "Default.png",
     "Dog Brother X.png",
     "Patch.png",
     "Weapon X.png",
     "Winter Soldier.png",
-    "X-2099.png"
+    "X-2099.png",
+    "Wolverine/X_Deaths.png"
+  ],
+  "Nightcrawler": [
+    "Nightcrawler/Steadfast_Swordsman.png"
   ]
 };

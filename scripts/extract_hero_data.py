@@ -20,7 +20,8 @@ HEROES_LIST = [
     "Magneto", "Mantis", "Mister Fantastic", "Moon Knight", "Namor", "Peni Parker",
     "Phoenix", "Psylocke", "Rocket Raccoon", "Rogue", "Scarlet Witch", "Spider-Man",
     "Squirrel Girl", "Star-Lord", "Storm", "The Punisher", "The Thing", "Thor",
-    "Ultron", "Venom", "White Fox", "Winter Soldier", "Wolverine"
+    "Ultron", "Venom", "White Fox", "Winter Soldier", "Wolverine",
+    "Gorr the God Butcher", "Jubilee", "The Hood", "Nightcrawler"
 ]
 
 def clean_html_text(text):
@@ -40,6 +41,10 @@ def sanitize_slug(name):
         .replace("'", "") \
         .replace('"', "")
 
+def squash_name(name):
+    """'Cloak & Dagger' and 'CLOAK&DAGGER' -> 'cloak&dagger' (for matching hero names)."""
+    return ''.join(name.lower().split())
+
 def download_image(url, dest_path):
     try:
         req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'})
@@ -51,14 +56,46 @@ def download_image(url, dest_path):
         print(f"  Failed to download image {url}: {e}")
         return False
 
+def title_case(text):
+    """'THREE-SWORD STYLE' -> 'Three-Sword Style' (official site lists names in capitals)."""
+    small = {'of', 'the', 'and', 'a', 'an', 'in', 'on', 'to', 'for'}
+    words = text.lower().split(' ')
+    out = []
+    for i, w in enumerate(words):
+        if i > 0 and w in small:
+            out.append(w)
+        else:
+            out.append('-'.join(p[:1].upper() + p[1:] for p in w.split('-')))
+    return ' '.join(out)
+
+
+# Mouse-button icons on the official site, by file name prefix
+MOUSE_ICON_KEYS = {'sbzj_': 'Left Click', 'sbyj_': 'Right Click'}
+
+
+def ability_key(li):
+    """Reads the key label of an ability card: text (Q, E, SHIFT, PASSIVE...) or a mouse icon."""
+    tag = li.find('p', class_='tag1')
+    if not tag:
+        return 'Passive'
+    img = tag.find('img')
+    if img and img.get('src'):
+        for prefix, key in MOUSE_ICON_KEYS.items():
+            if prefix in img['src']:
+                return key
+    text = tag.get_text(strip=True)
+    return 'Passive' if text.upper() == 'PASSIVE' else text
+
+
 # ==========================================
 # ABILITIES EXTRACTION
 # ==========================================
 def extract_abilities(hero_name, root_dir):
+    """Adds the hero's abilities to marvelRivalsAbilities.ts and saves icons to <root>/ability_images/<slug>/.
+    Icons must then be uploaded to ImageKit (ability_images/<slug>/) - Ability mode loads them from there."""
     print(f"\n=== EXTRACTING ABILITIES FOR {hero_name.upper()} ===")
-    
-    # 1. Fetch main page to find hero URL
-    list_url = 'https://www.marvelrivals.com/heroes/index.html?heroId=0'
+    base = 'https://www.marvelrivals.com/heroes/'
+    list_url = base + 'index.html?heroId=0'
     print(f"Fetching hero list page from: {list_url}")
     try:
         req = urllib.request.Request(list_url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
@@ -68,39 +105,42 @@ def extract_abilities(hero_name, root_dir):
         print(f"Error fetching hero list page: {e}")
         return
 
-    # Find hero detail URL and avatar image
+    # The list has two links per hero; the one with a real href points at the detail page
     soup_list = BeautifulSoup(html, 'html.parser')
-    hero_a = soup_list.find('a', attrs={'data-name': lambda x: x and x.lower() == hero_name.lower()})
-    
     detail_url = None
     avatar_url = None
-    hero_slug = sanitize_slug(hero_name)
-    
-    if hero_a:
-        detail_url = hero_a.get('data-url')
-        img_tag = hero_a.find('img')
-        if img_tag and img_tag.get('src'):
-            avatar_url = img_tag['src']
-            
-    if not detail_url:
-        # Alt check flex match
-        match_flex = re.search(r'data-name="' + re.escape(hero_name) + r'"[^>]*data-url="([^"]+)"', html, re.IGNORECASE) \
-                     or re.search(r'data-url="([^"]+)"[^>]*data-name="' + re.escape(hero_name) + r'"', html, re.IGNORECASE)
-        if match_flex:
-            detail_url = match_flex.group(1)
+    # Compare without spaces: the site lists "CLOAK&DAGGER"
+    wanted = squash_name(hero_name)
+    for a in soup_list.find_all('a', attrs={'data-name': lambda x: x and squash_name(x) == wanted}):
+        href = a.get('data-url') or a.get('href') or ''
+        if href and not href.startswith('javascript'):
+            detail_url = urllib.parse.urljoin(base, href)
+            img = a.find('img')
+            if img and img.get('src'):
+                avatar_url = urllib.parse.urljoin(base, img['src'])
+            break
 
     if not detail_url:
         print(f"Could not find detail page URL for hero '{hero_name}' on the official site.")
         print("Please check the spelling of the hero's name.")
         return
 
-    # Download hero avatar if missing
+    hero_slug = sanitize_slug(hero_name)
+
+    # Download hero avatar if missing (the official avatar is small; replace it with a better portrait if you have one)
     if avatar_url:
-        avatar_path = os.path.join(root_dir, 'frontend', 'public', 'hero-icons', f"{hero_slug}_avatar.png")
+        # The app loads avatars as 224px WebP (see getHeroImage in frontend/src/lib/heroes.ts)
+        avatar_path = os.path.join(root_dir, 'frontend', 'public', 'hero-icons', f"{hero_slug}_avatar.webp")
         if not os.path.exists(avatar_path):
             print(f"Downloading hero avatar from: {avatar_url}")
             os.makedirs(os.path.dirname(avatar_path), exist_ok=True)
-            download_image(avatar_url, avatar_path)
+            tmp_path = avatar_path[:-5] + ".download"
+            if download_image(avatar_url, tmp_path):
+                from PIL import Image
+                with Image.open(tmp_path) as im:
+                    im.thumbnail((224, 224), Image.LANCZOS)
+                    im.save(avatar_path, "WEBP", quality=82, method=6)
+                os.remove(tmp_path)
         else:
             print("Hero avatar already exists.")
 
@@ -113,117 +153,81 @@ def extract_abilities(hero_name, root_dir):
         print(f"Error fetching detail page: {e}")
         return
 
+    # Layout: <div class="skill-info"><h5>NORMAL ATTACK|ABILITIES</h5><ul><li>...</li></ul></div>
+    # Team-up blocks have the extra class "lx-info" and are skipped.
     soup = BeautifulSoup(detail_html, 'html.parser')
-    table = soup.find('table', class_='table-imgs')
-    if not table:
-        table = soup.find('table')
-        
-    if not table:
-        print("Could not find abilities table in detail page HTML.")
-        return
+    icon_dir = os.path.join(root_dir, 'ability_images', hero_slug)
+    os.makedirs(icon_dir, exist_ok=True)
 
-    rows = table.find_all('tr')
+    found = []  # (name text, icon url, key)
+    for block in soup.find_all('div', class_='skill-info'):
+        if 'lx-info' in (block.get('class') or []):
+            continue
+        for li in block.find_all('li'):
+            name_tag = li.find('p', class_='tag2')
+            img = li.find('div', class_='img')
+            img = img.find('img') if img else None
+            if name_tag and img and img.get('src'):
+                found.append((name_tag.get_text(' ', strip=True), img['src'], ability_key(li)))
+
+    # Older hero pages (e.g. Black Widow, Cloak & Dagger) use a table instead. Each row starts with a type:
+    # 0 hero, 1 normal attack, 2 ability, 3 passive, 4 team-up (skipped). The key sits in a nested "Key" row.
+    if not found:
+        for table in soup.find_all('table', class_='table-imgs'):
+            body = table.find('tbody') or table
+            for tr in body.find_all('tr', recursive=False):
+                tds = tr.find_all('td', recursive=False)
+                if len(tds) < 3 or tds[0].get_text(strip=True) not in ('1', '2', '3'):
+                    continue
+                img = tds[2].find('img')
+                if not img or not img.get('src'):
+                    continue
+                key = 'Passive' if tds[0].get_text(strip=True) == '3' else ''
+                for row in tr.find_all('tr'):
+                    cells = row.find_all('td')
+                    if len(cells) >= 2 and cells[0].get_text(strip=True).lower() == 'key':
+                        key = cells[1].get_text(' ', strip=True)
+                key = 'Passive' if key.upper() == 'PASSIVE' else key
+                found.append((tds[1].get_text(' ', strip=True), img['src'], key))
+
     parsed_abilities = []
-    
-    current_ability = None
-    hero_slug = sanitize_slug(hero_name)
-    public_dir = os.path.join(root_dir, 'frontend', 'public', 'ability_images', hero_slug)
-    os.makedirs(public_dir, exist_ok=True)
-    
-    for row in rows:
-        tds = row.find_all('td', recursive=False)
-        if not tds:
-            tds = row.find_all('td')
-            
-        if len(tds) >= 3 and tds[0].get_text(strip=True).isdigit():
-            # This is a new ability row
-            type_str = tds[0].get_text(strip=True)
-            # Skip variants (0), team-up abilities (3, 4)
-            if type_str in ['0', '3', '4']:
-                current_ability = None
-                continue
-                
-            name_str = clean_html_text(str(tds[1]))
-            img_tag = tds[2].find('img')
-            img_url = img_tag['src'] if img_tag else ''
-            
-            if name_str and img_url:
-                ability_slug = sanitize_slug(name_str)
-                dest_file = f"{ability_slug}.png"
-                dest_path = os.path.join(public_dir, dest_file)
-                local_url = f"/ability_images/{hero_slug}/{dest_file}"
-                
-                print(f"Found Ability: {name_str}")
-                print(f"  Icon URL: {img_url}")
-                
-                # Download image
-                if not os.path.exists(dest_path):
-                    print("  Downloading icon...")
-                    download_image(img_url, dest_path)
-                else:
-                    print("  Icon already downloaded.")
-                    
-                current_ability = {
-                    "name": name_str,
-                    "slug": ability_slug,
-                    "button": "Passive", # Default
-                    "originalImgUrl": img_url,
-                    "localImgUrl": local_url,
-                    "properties": []
-                }
-                parsed_abilities.append(current_ability)
-        elif len(tds) >= 2 and current_ability is not None:
-            # Property row
-            key = clean_html_text(str(tds[0]))
-            val = clean_html_text(str(tds[1]))
-            if key.lower() == 'key':
-                current_ability['button'] = val
-            else:
-                current_ability['properties'].append({
-                    "key": key,
-                    "value": val
-                })
+    for raw_name, src, key in found:
+        name = title_case(clean_html_text(raw_name))
+        slug = sanitize_slug(name)
+        if any(a['slug'] == slug for a in parsed_abilities):
+            continue  # shared abilities (e.g. Cloak & Dagger's Eternal Bond) are listed once per form
+        icon_url = urllib.parse.urljoin(base, src)
+        print(f"Found Ability: {name}  [{key}]")
+        dest_path = os.path.join(icon_dir, f"{slug}.png")
+        if not os.path.exists(dest_path):
+            download_image(icon_url, dest_path)
+        parsed_abilities.append({"name": name, "slug": slug, "button": key})
 
-    print(f"Successfully parsed {len(parsed_abilities)} abilities.")
-    
-    # Sync TS file
+    if not parsed_abilities:
+        print("No abilities found on the detail page (the site layout may have changed).")
+        return
+    print(f"Successfully parsed {len(parsed_abilities)} abilities. Icons saved to {icon_dir}")
+
+    # Sync marvelRivalsAbilities.ts (only the fields Ability mode uses)
     ts_path = os.path.join(root_dir, 'frontend', 'src', 'data', 'marvelRivalsAbilities.ts')
-    if os.path.exists(ts_path):
-        with open(ts_path, 'r', encoding='utf-8') as f:
-            ts_content = f.read()
-            
-        start_str = 'export const heroAbilitiesData: HeroAbilitiesDatabase = '
-        start_idx = ts_content.find(start_str)
-        if start_idx != -1:
-            json_part = ts_content[start_idx + len(start_str):].strip().rstrip(';')
-            try:
-                db_data = json.loads(json_part)
-                # Update
-                db_data[hero_name.upper()] = parsed_abilities
-                # Sort alphabetically by key
-                sorted_db = {k: db_data[k] for k in sorted(db_data.keys())}
-                
-                new_ts_content = ts_content[:start_idx + len(start_str)] + json.dumps(sorted_db, indent=2) + ';\n'
-                with open(ts_path, 'w', encoding='utf-8') as f:
-                    f.write(new_ts_content)
-                print(f"Updated and sorted {ts_path} successfully!")
-            except Exception as e:
-                print(f"Error parsing marvelRivalsAbilities.ts: {e}")
-    else:
-        print(f"Warning: marvelRivalsAbilities.ts not found at {ts_path}")
-
-    # Sync heroAbilitiesData.json
-    json_path = os.path.join(root_dir, 'frontend', 'src', 'data', 'heroAbilitiesData.json')
-    if os.path.exists(json_path):
-        try:
-            with open(json_path, 'r', encoding='utf-8') as f:
-                jsonData = json.load(f)
-            jsonData[hero_name.upper()] = parsed_abilities
-            with open(json_path, 'w', encoding='utf-8') as f:
-                json.dump(jsonData, f, indent=2)
-            print(f"Updated {json_path} successfully!")
-        except Exception as e:
-            print(f"Error updating heroAbilitiesData.json: {e}")
+    with open(ts_path, 'r', encoding='utf-8') as f:
+        ts_content = f.read()
+    start_str = 'export const heroAbilitiesData: HeroAbilitiesDatabase = '
+    start_idx = ts_content.find(start_str)
+    if start_idx == -1:
+        print(f"Could not find heroAbilitiesData in {ts_path}")
+        return
+    json_part = ts_content[start_idx + len(start_str):].strip().rstrip(';')
+    db_data = json.loads(json_part)
+    # Ability mode looks heroes up by their name in capitals; drop older spellings of this hero first
+    for old_key in [k for k in db_data if squash_name(k) == wanted]:
+        del db_data[old_key]
+    db_data[hero_name.upper()] = parsed_abilities
+    sorted_db = {k: db_data[k] for k in sorted(db_data.keys())}
+    with open(ts_path, 'w', encoding='utf-8') as f:
+        f.write(ts_content[:start_idx + len(start_str)] + json.dumps(sorted_db, indent=1, ensure_ascii=False) + ';\n')
+    print(f"Updated {ts_path}")
+    print(f"Next: upload {icon_dir} to ImageKit folder /ability_images/{hero_slug}/")
 
 # ==========================================
 # QUOTES EXTRACTION
@@ -351,33 +355,25 @@ def extract_quotes(hero_name, root_dir):
 
     print(f"Extracted {len(unique_quotes)} clean, unique quotes.")
     
-    # Sync marvelRivalsQuotes.ts
-    ts_path = os.path.join(root_dir, 'frontend', 'src', 'data', 'marvelRivalsQuotes.ts')
-    if os.path.exists(ts_path):
-        with open(ts_path, 'r', encoding='utf-8') as f:
-            ts_content = f.read()
-            
-        start_str = 'export const heroQuotes: HeroQuote[] = '
-        start_idx = ts_content.find(start_str)
-        if start_idx != -1:
-            json_part = ts_content[start_idx + len(start_str):].strip().rstrip(';')
-            try:
-                db_quotes = json.loads(json_part)
-                # Filter out old quotes for this hero
-                db_quotes = [q for q in db_quotes if q['character'].lower() != hero_name.lower()]
-                # Append new ones
-                db_quotes.extend(unique_quotes)
-                # Sort alphabetically by character, then by quote
-                sorted_quotes = sorted(db_quotes, key=lambda x: (x.get('character', ''), x.get('quote', '')))
-                
-                new_ts_content = ts_content[:start_idx + len(start_str)] + json.dumps(sorted_quotes, indent=2) + ';\n'
-                with open(ts_path, 'w', encoding='utf-8') as f:
-                    f.write(new_ts_content)
-                print(f"Updated and sorted {ts_path} with {len(unique_quotes)} clean quotes successfully!")
-            except Exception as e:
-                print(f"Error parsing marvelRivalsQuotes.ts: {e}")
-    else:
-        print(f"Warning: marvelRivalsQuotes.ts not found at {ts_path}")
+    # Sync marvelRivalsQuotes.json: [quote, character, clue, type (0 = chatter, 1 = interaction)]
+    json_path = os.path.join(root_dir, 'frontend', 'src', 'data', 'marvelRivalsQuotes.json')
+    with open(json_path, 'r', encoding='utf-8') as f:
+        db_quotes = json.load(f)
+    db_quotes = [q for q in db_quotes if q[1].lower() != hero_name.lower()]
+    seen_norm = {re.sub(r'[^a-z]', '', q[0].lower()) for q in db_quotes}
+    added = 0
+    for q in unique_quotes:
+        norm = re.sub(r'[^a-z]', '', q['quote'].lower())
+        # Same rules as the main quote list: no near-duplicates, nothing of 3 words or fewer
+        if len(q['quote'].split()) <= 3 or norm in seen_norm:
+            continue
+        seen_norm.add(norm)
+        db_quotes.append([q['quote'], q['character'], q['clue'], 0 if q['type'] == 'chatter' else 1])
+        added += 1
+    db_quotes.sort(key=lambda q: (q[1], q[0]))
+    with open(json_path, 'w', encoding='utf-8') as f:
+        json.dump(db_quotes, f, ensure_ascii=False, separators=(',', ':'))
+    print(f"Updated {json_path} with {added} quotes for {hero_name}.")
 
 # ==========================================
 # MAIN EXECUTION ENTRY

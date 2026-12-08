@@ -501,6 +501,19 @@ export const heroes: Hero[] = [
     ]
   },
   {
+    "name": "Nightcrawler",
+    "role": "Strategist",
+    "primaryAttack": "Projectile",
+    "hasPassive": true,
+    "mcuDebutYear": null,
+    "comicDebutYear": "1975 (Giant-Size X-Men #1)",
+    "difficulty": 4,
+    "affiliations": [
+      "X-Men",
+      "Excalibur"
+    ]
+  },
+  {
     "name": "Peni Parker",
     "role": "Vanguard",
     "primaryAttack": "Projectile",

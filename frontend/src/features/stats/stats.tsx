@@ -2,6 +2,8 @@ import * as React from "react"
 import { audioSynth } from "../../lib/audio"
 import { Button } from "../../components/ui/button"
 import { Card } from "../../components/ui/card"
+import { emptyModeStats } from "../../lib/stats"
+import type { GameMode, GameStats } from "../../lib/stats"
 
 const TrophyIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -30,26 +32,14 @@ const DeleteIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 interface StatsTrackerProps {
-  stats: any
+  stats: GameStats
   onReset: () => void
 }
 
 export function StatsTracker({ stats, onReset }: StatsTrackerProps) {
-  const [activeMode, setActiveMode] = React.useState<"classic" | "splash" | "ability" | "quote">("classic");
+  const [activeMode, setActiveMode] = React.useState<GameMode>("classic");
 
-  const modeStats = stats[activeMode] || {
-    gamesPlayed: 0,
-    gamesWon: 0,
-    currentStreak: 0,
-    maxStreak: 0,
-    guessDistribution: activeMode === "splash"
-      ? { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0 }
-      : activeMode === "ability"
-      ? { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0 }
-      : activeMode === "quote"
-      ? { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }
-      : { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 }
-  };
+  const modeStats = stats[activeMode] ?? emptyModeStats(activeMode);
 
   const winRate = modeStats.gamesPlayed > 0 
     ? Math.round((modeStats.gamesWon / modeStats.gamesPlayed) * 100) 

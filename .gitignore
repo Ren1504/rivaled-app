@@ -3,4 +3,7 @@
 /frontend/public/mvp_last_frames/
 /ability_images/
 /frontend/public/ability_images/
-/imagekit_upload_new_skins/
+/new_skins_batch/
+
+# Secrets (ImageKit private key for scripts/)
+.env

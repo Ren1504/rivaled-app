@@ -14,7 +14,7 @@ Guess the secret hero. With each guess, you receive color-coded feedback based o
 *   **Yellow:** Partial match (e.g., matching one of multiple affiliations).
 *   **Red:** No match.
 
-![Classic Mode](./frontend/public/screenshots/classic_mode.png)
+![Classic Mode](./docs/screenshots/classic_mode.png)
 
 ---
 
@@ -23,7 +23,7 @@ Identify the hero from a cropped and zoomed-in section of their splash art.
 *   The camera slowly zooms out with each incorrect guess to reveal more context.
 *   **Bonus Challenge:** Once you guess the hero, try to guess the exact name of the skin shown!
 
-![Splash Mode](./frontend/public/screenshots/splash_mode.png)
+![Splash Mode](./docs/screenshots/splash_mode.png)
 
 ---
 
@@ -32,7 +32,7 @@ Guess the hero based solely on a specific ability icon.
 *   If you get stuck, the ability name is revealed as a hint after 6 attempts.
 *   **Bonus Challenge:** Guess the correct keybind/button mapping for the ability (e.g., *Left Click, Shift, Q*).
 
-![Ability Mode](./frontend/public/screenshots/ability_mode.png)
+![Ability Mode](./docs/screenshots/ability_mode.png)
 
 ---
 
@@ -40,7 +40,7 @@ Guess the hero based solely on a specific ability icon.
 Guess the hero from their in-game voice lines and quotes.
 *   **Clue Anonymization:** Quotes are cleaned of speaker prefixes, and the clue context (like ability triggers or recipient heroes) is anonymized to prevent revealing the hero's name.
 
-![Quote Mode](./frontend/public/screenshots/quote_mode.png)Q
+![Quote Mode](./docs/screenshots/quote_mode.png)
 
 ---
 

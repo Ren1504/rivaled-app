@@ -1,34 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap');
 @import 'tailwindcss';
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-
-@font-face {
-  font-family: 'RefrigeratorDeluxeBold';
-  src: url("https://www.marvelrivals.com/pc/gw/20241128194803/font/RefrigeratorDeluxeBold_30fce753.ttf") format("truetype");
-  font-weight: bold;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: 'RefrigeratorDeluxeHeavy';
-  src: url("https://www.marvelrivals.com/pc/gw/20241128194803/font/RefrigeratorDeluxeHeavy_0b54d629.ttf") format("truetype");
-  font-weight: 900;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: 'RefrigeratorDeluxeExtrabold';
-  src: url("https://www.marvelrivals.com/pc/gw/20241128194803/font/RefrigeratorDeluxeExtrabold_fd7fc0ff.ttf") format("truetype");
-  font-weight: 800;
-  font-style: normal;
-}
+/* Self-hosted condensed variable font (weights 200–700, font-display: swap) */
+@import "@fontsource-variable/oswald";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-heading: 'RefrigeratorDeluxeHeavy', sans-serif;
-  --font-sans: 'RefrigeratorDeluxeBold', 'Nunito Sans', sans-serif;
+  --font-heading: 'Oswald Variable', 'Arial Narrow', sans-serif;
+  --font-sans: 'Oswald Variable', 'Arial Narrow', sans-serif;
 
   --text-xs: 0.925rem;
   --text-sm: 1.05rem;
@@ -127,7 +107,7 @@
     background-image: 
       radial-gradient(circle at 50% 0%, rgba(252, 217, 45, 0.1) 0%, transparent 60%),
       linear-gradient(rgba(240, 241, 245, 0.91), rgba(240, 241, 245, 0.96)),
-      url('/background.jpg');
+      url('/background.webp');
     background-size: cover;
     background-position: center top;
     background-attachment: fixed;
@@ -139,7 +119,7 @@
       radial-gradient(circle at 0% 100%, rgba(76, 190, 255, 0.04) 0%, transparent 40%),
       radial-gradient(circle at 100% 100%, rgba(192, 132, 252, 0.04) 0%, transparent 40%),
       linear-gradient(rgba(14, 16, 23, 0.86), rgba(14, 16, 23, 0.96)),
-      url('/background.jpg');
+      url('/background.webp');
     background-size: cover;
     background-position: center top;
     background-attachment: fixed;
