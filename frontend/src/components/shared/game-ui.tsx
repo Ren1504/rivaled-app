@@ -113,7 +113,7 @@ export function HeroGuessInput({ inputKey, guesses, onGuess, onReset, showRole =
         <Combobox key={inputKey} items={options}>
           <ComboboxInput
             placeholder="Type hero name..."
-            className="h-14 w-full rounded-xs border border-rivals-gold/20 bg-[#0e1227] text-white text-xl px-5 focus-visible:border-rivals-gold focus-visible:ring-1 focus-visible:ring-rivals-gold"
+            className="font-ui font-medium h-14 w-full rounded-xs border border-rivals-gold/20 bg-[#0e1227] text-white text-xl px-5 focus-visible:border-rivals-gold focus-visible:ring-1 focus-visible:ring-rivals-gold"
           />
           <ComboboxContent className="mt-1 max-h-[380px] overflow-hidden rounded-xs border border-white/10 bg-[#0e1227] shadow-2xl backdrop-blur-md">
             <ComboboxEmpty className="p-3 text-sm text-gray-400 text-center">

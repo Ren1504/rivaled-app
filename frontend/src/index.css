@@ -1,14 +1,18 @@
 @import 'tailwindcss';
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-/* Self-hosted condensed variable font (weights 200–700, font-display: swap) */
-@import "@fontsource-variable/oswald";
+/* Self-hosted condensed variable font (weights 300–700, font-display: swap) */
+@import "@fontsource-variable/teko";
+/* Easier-to-read condensed font for small text: footer and search boxes */
+@import "@fontsource/barlow-condensed/500.css";
+@import "@fontsource/barlow-condensed/600.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-heading: 'Oswald Variable', 'Arial Narrow', sans-serif;
-  --font-sans: 'Oswald Variable', 'Arial Narrow', sans-serif;
+  --font-heading: 'Teko Variable', 'Arial Narrow', sans-serif;
+  --font-sans: 'Teko Variable', 'Arial Narrow', sans-serif;
+  --font-ui: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 
   --text-xs: 0.925rem;
   --text-sm: 1.05rem;

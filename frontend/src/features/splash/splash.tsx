@@ -134,7 +134,7 @@ export function SplashGame({ updateStats }: { updateStats: UpdateStats }) {
                       <Combobox items={skinOptions}>
                         <ComboboxInput
                           placeholder="Type skinline name..."
-                          className="h-12 w-full rounded-xs border border-rivals-gold/20 bg-[#0e1227] text-white text-base px-4 focus-visible:border-rivals-gold focus-visible:ring-1 focus-visible:ring-rivals-gold"
+                          className="font-ui font-medium h-12 w-full rounded-xs border border-rivals-gold/20 bg-[#0e1227] text-white text-base px-4 focus-visible:border-rivals-gold focus-visible:ring-1 focus-visible:ring-rivals-gold"
                         />
                         <ComboboxContent className="mt-1 max-h-[200px] overflow-hidden rounded-xs border border-white/10 bg-[#0e1227] shadow-2xl backdrop-blur-md">
                           <ComboboxEmpty className="p-3 text-xs text-gray-400 text-center">

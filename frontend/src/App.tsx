@@ -215,7 +215,7 @@ function App() {
       </main>
 
       {/* Global Footer */}
-      <footer className="w-full border-t border-white/5 py-4 text-center text-xs text-muted-foreground mt-8">
+      <footer className="font-ui w-full border-t border-white/5 py-4 text-center text-xs text-muted-foreground mt-8">
         <p>© 2026 Rivaled. Inspired by LoLdle.net and Marvel Rivals. Fan-made project.</p>
       </footer>
 
